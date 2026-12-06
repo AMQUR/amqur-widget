@@ -243,6 +243,8 @@ export type UiMessage =
           /** Set while text is still arriving, and when the customer stopped a reply early. */
           streaming?: boolean;
           stopped?: boolean;
+          /** Language the reply was written in; its cards and captions render in the same one. */
+          lang?: Lang;
           at: number;
       };
 

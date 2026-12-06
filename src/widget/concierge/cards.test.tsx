@@ -204,3 +204,35 @@ describe('dealership handoff card', () => {
         expect(render({ ...card, links: [{ key: 'x', label: 'x', url: 'ftp://x' }] } as Card)).toBe('');
     });
 });
+
+describe('repeated dealership card', () => {
+    const card: Card = {
+        kind: 'dealership',
+        storeId: 'jeep-north',
+        name: 'Jeep of Chicago',
+        sideOfTown: 'North Side',
+        brands: ['Jeep'],
+        address: '5950 N Western Ave, Chicago, IL 60659',
+        focus: 'contact',
+        note: 'Links open the store website.',
+        links: [
+            { key: 'callSales', label: 'Llamar a ventas 773-334-3400', url: 'tel:+17733343400', primary: true },
+            { key: 'contact', label: 'Contactar', url: 'https://www.jeepofchicago.com/contact' },
+        ],
+    };
+    it('compact: buttons only, no repeated address or note', () => {
+        const html = renderToStaticMarkup(<CardView card={card} lang="en" apiBaseUrl="" variant="compact" />);
+        expect(html).toContain('href="tel:+17733343400"');
+        expect(html).toContain('aria-label="Jeep of Chicago"');
+        expect(html).not.toContain('5950 N Western Ave');
+        expect(html).not.toContain('Links open the store website.');
+    });
+    it('hidden: renders nothing', () => {
+        expect(renderToStaticMarkup(<CardView card={card} lang="en" apiBaseUrl="" variant="hidden" />)).toBe('');
+    });
+    it('captions follow the language the card was written in, not the current UI language', () => {
+        const html = renderToStaticMarkup(<CardView card={card} lang="es" apiBaseUrl="" />);
+        expect(html).toContain('Se abre de forma segura en otra pestaña.');
+        expect(html).not.toContain('Opens securely in a new tab.');
+    });
+});
