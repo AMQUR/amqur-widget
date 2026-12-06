@@ -56,3 +56,12 @@ describe('dealership card presentation', () => {
     expect(v.size).toBe(0);
   });
 });
+
+describe('dealership card presentation — changed details', () => {
+  it('a changed phone or URL under the same button is never hidden', () => {
+    const a = dealer('s', ['call']);
+    const b: Card = { ...(dealer('s', ['call']) as Extract<Card, { kind: 'dealership' }>), links: [{ key: 'call', label: 'Call', url: 'tel:+17730000000' }] };
+    const v = dealershipVariants([ai('a1', [a]), ai('a2', [b])]);
+    expect(v.get(cardKey('a2', 0))).toBe('compact');
+  });
+});

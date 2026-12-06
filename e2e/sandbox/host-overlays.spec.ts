@@ -48,3 +48,14 @@ test('launcher and composer stay above a bottom cookie notice, which stays usabl
         .poll(() => page.evaluate(() => document.getElementById('amqur-widget-host')!.shadowRoot!.querySelector<HTMLElement>('.amqur-portal')!.style.getPropertyValue('--amqur-obstruction-bottom')))
         .toBe('');
 });
+
+test('a promo bar stacked on a cookie notice is cleared as one obstruction', async ({ page }) => {
+    await page.goto('/?tenant=jeep-of-chicago&theme=showroom');
+    await addCookieNotice(page, 120);
+    await page.evaluate(() => {
+        const bar = document.createElement('div');
+        bar.setAttribute('style', 'position:fixed;left:0;right:0;bottom:120px;height:60px;z-index:2147483646;background:#c00');
+        document.body.appendChild(bar);
+    });
+    await expect.poll(() => widgetOnTop(page, 'button[aria-label="Open assistant"]')).toBe('on-top');
+});

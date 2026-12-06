@@ -6,9 +6,9 @@ export type DealershipVariant = 'full' | 'compact' | 'hidden';
 /** Key for one card in one message, as used by `dealershipVariants`. */
 export const cardKey = (messageId: string, index: number) => `${messageId}#${index}`;
 
-const linkSignature = (links: Array<{ key: string }>) =>
+const linkSignature = (links: Array<{ key: string; url: string }>) =>
     links
-        .map((l) => l.key)
+        .map((l) => `${l.key}=${l.url}`)
         .sort()
         .join('|');
 

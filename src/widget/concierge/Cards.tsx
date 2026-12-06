@@ -253,8 +253,9 @@ export function CardView({ card, lang, apiBaseUrl, actions, variant = 'full' }: 
             if (variant === 'compact') {
                 // Store already introduced above: just its relevant buttons, no repeated name/address/note.
                 return (
-                    <nav className="amq-dealer__links amq-dealer__links--compact" aria-label={card.name}>
-                        {links.map((l) => anchor(l, 'amq-btn amq-dealer__link'))}
+                    <nav className="amq-dealer__compact" aria-label={card.name}>
+                        <span className="amq-dealer__compact-name" aria-hidden>{card.name}</span>
+                        <div className="amq-dealer__links amq-dealer__links--compact">{links.map((l) => anchor(l, 'amq-btn amq-dealer__link'))}</div>
                     </nav>
                 );
             }
