@@ -110,11 +110,13 @@ export function useConcierge(opts: { lang: Lang; pageContext: PageContext; curre
                 return;
             }
             const segments = res.segments.length ? res.segments : [res.reply];
+            const replyLang: Lang = res.conversation.language ?? language;
             const built: UiMessage[] = segments.map((text, i) => ({
                 id: `${turnId}:${i}`,
                 role: 'assistant',
                 author: 'ai',
                 text,
+                lang: replyLang,
                 ...(i === segments.length - 1
                     ? { vehicles: res.vehicles, compare: res.type === 'vehicle_compare', cards: res.cards, disclaimer: res.provenance?.disclaimer }
                     : {}),

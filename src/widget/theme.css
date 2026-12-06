@@ -747,9 +747,20 @@
  * through the shadow boundary: set them on #amqur-widget-host to clear a sticky footer or
  * mobile action bar. Unset, the defaults above apply.
  */
-.amqur-portal { right: var(--amqur-launcher-right, 24px); bottom: var(--amqur-launcher-bottom, 24px); }
+.amqur-portal { right: var(--amqur-launcher-right, 24px); bottom: max(var(--amqur-launcher-bottom, 24px), var(--amqur-obstruction-bottom, 0px)); }
 @media (max-width: 480px) {
-    .amqur-portal { right: var(--amqur-launcher-right, 12px); bottom: var(--amqur-launcher-bottom, 12px); }
+    .amqur-portal { right: var(--amqur-launcher-right, 12px); bottom: max(var(--amqur-launcher-bottom, 12px), var(--amqur-obstruction-bottom, 0px)); }
+}
+/*
+ * --amqur-obstruction-bottom is measured at runtime (bottomObstruction.ts): the height of a host
+ * page notice pinned to the viewport bottom. The desktop panel shrinks so it still fits above it;
+ * the full-screen phone sheet pads its bottom so the composer stays above the notice.
+ */
+@media (min-width: 481px) {
+    .amqur-portal .amqur-panel { max-height: calc(100vh - 86px - max(var(--amqur-launcher-bottom, 24px), var(--amqur-obstruction-bottom, 0px))); }
+}
+@media (max-width: 480px) {
+    .amqur-portal[data-open="true"] .amqur-panel { padding-bottom: max(env(safe-area-inset-bottom), var(--amqur-obstruction-bottom, 0px)); }
 }
 
 /* ───────────── Assistant Markdown ─────────────
@@ -828,6 +839,11 @@
 .amq-dealer__brands { font-size: 13px; font-weight: 600; }
 .amq-dealer__primary { gap: 8px; }
 .amq-dealer__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+/* Repeat of an already-introduced store: one quiet row of its actions, wrapping on phones. */
+.amq-dealer__compact { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+.amq-dealer__compact-name { font-size: 12px; font-weight: 600; color: var(--amqur-muted, #5b5f66); }
+.amq-dealer__links--compact { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.amq-dealer__links--compact .amq-dealer__link { flex: 0 1 auto; min-height: 44px; }
 .amq-dealer__link { min-height: 44px; padding: 6px 10px; gap: 6px; font-size: 12.5px; line-height: 1.2; text-align: left; justify-content: flex-start; white-space: normal; overflow-wrap: anywhere; }
 .amq-dealer__link svg, .amq-dealer__primary svg { flex: none; width: 14px; height: 14px; }
 .amq-dealer__link:last-child:nth-child(odd) { grid-column: 1 / -1; }

@@ -8,6 +8,7 @@ import { collectPageContext } from './concierge/pageContext';
 import { VehicleCard, VehicleCarousel } from './concierge/VehicleCard';
 import { SendIcon, StopIcon } from './icons';
 import { CardView } from './concierge/Cards';
+import { cardKey, dealershipVariants } from './concierge/cardPresentation';
 import { JourneyTray } from './concierge/JourneyTray';
 import { Storefront } from './concierge/Storefront';
 import { ProactiveEngagement } from './ProactiveEngagement';
@@ -48,6 +49,7 @@ export function ChatView() {
     const multilingual = f.multilingual === true || (bootstrap.locales ?? []).includes('es');
     const conv = useConcierge({ lang: initialLang(config.locale, bootstrap.locales), pageContext, currentPageContext, savedEnabled: f.savedVehicles === true });
     const lang = conv.language;
+    const dealerVariants = useMemo(() => dealershipVariants(conv.messages), [conv.messages]);
     const [input, setInput] = useState('');
     const [online, setOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
     const [compareVins, setCompareVins] = useState<string[]>(() => loadCompareVins(config.tenantSlug, config.locationSlug));
@@ -243,14 +245,14 @@ export function ChatView() {
                                 <CopyButton className="amq-msg__copy" label={mdLabels.copy} labels={mdLabels} getText={() => markdownToPlainText(m.text)} />
                             )}
                             {m.vehicles && m.vehicles.length > 0 && (m.compare ? (
-                                <CompareTable vehicles={m.vehicles} lang={lang} />
+                                <CompareTable vehicles={m.vehicles} lang={m.lang ?? lang} />
                             ) : (
-                                <VehicleCarousel count={m.vehicles.length} lang={lang}>
+                                <VehicleCarousel count={m.vehicles.length} lang={m.lang ?? lang}>
                                     {m.vehicles.map((v) => (
                                         <div role="listitem" key={v.vin}>
                                             <VehicleCard
                                                 v={v}
-                                                lang={lang}
+                                                lang={m.lang ?? lang}
                                                 paymentsEnabled={f.payments === true}
                                                 savedEnabled={f.savedVehicles === true}
                                                 compareEnabled={f.vehicleCompare === true}
@@ -268,7 +270,8 @@ export function ChatView() {
                                 <CardView
                                     key={`${m.id}-${i}`}
                                     card={card}
-                                    lang={lang}
+                                    lang={m.lang ?? lang}
+                                    variant={dealerVariants.get(cardKey(m.id, i)) ?? 'full'}
                                     apiBaseUrl={config.apiBaseUrl}
                                     actions={{
                                         busy: conv.busy,

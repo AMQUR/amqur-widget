@@ -40,7 +40,8 @@ export type CardActions = {
     onAppointment?: (selection: AppointmentSelection, display: string) => void;
 };
 
-export function CardView({ card, lang, apiBaseUrl, actions }: { card: Card; lang: Lang; apiBaseUrl: string; actions?: CardActions }) {
+export function CardView({ card, lang, apiBaseUrl, actions, variant = 'full' }: { card: Card; lang: Lang; apiBaseUrl: string; actions?: CardActions; variant?: 'full' | 'compact' | 'hidden' }) {
+    if (variant === 'hidden' && card.kind === 'dealership') return null;
     switch (card.kind) {
         case 'appointment':
             return <AppointmentReceipt card={card} lang={lang} />;
@@ -249,6 +250,15 @@ export function CardView({ card, lang, apiBaseUrl, actions }: { card: Card; lang
                     </a>
                 );
             };
+            if (variant === 'compact') {
+                // Store already introduced above: just its relevant buttons, no repeated name/address/note.
+                return (
+                    <nav className="amq-dealer__compact" aria-label={card.name}>
+                        <span className="amq-dealer__compact-name" aria-hidden>{card.name}</span>
+                        <div className="amq-dealer__links amq-dealer__links--compact">{links.map((l) => anchor(l, 'amq-btn amq-dealer__link'))}</div>
+                    </nav>
+                );
+            }
             return (
                 <section className="amq-card amq-card--dealer" aria-label={card.name}>
                     <header>

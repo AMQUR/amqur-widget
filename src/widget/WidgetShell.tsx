@@ -6,6 +6,7 @@ import { detectLocale } from './i18n';
 import { c } from './concierge/copy';
 import { resolveTheme } from './theme';
 import { subscribeWidgetCommands } from './commands';
+import { watchBottomObstruction } from './bottomObstruction';
 
 export function WidgetShell() {
   const { bootstrap, config } = useWidget();
@@ -70,6 +71,15 @@ export function WidgetShell() {
     el.style.setProperty('--amqur-primary', primary);
     el.style.setProperty('--amqur-accent', accent);
   }, [primary, accent, theme]);
+
+  // Lift the launcher and open chat above a host page's bottom-pinned notice (cookie banner,
+  // promo bar) instead of hiding underneath it.
+  useEffect(() => {
+    if (inline) return;
+    const el = portalRef.current;
+    if (!el) return;
+    return watchBottomObstruction(el);
+  }, [inline]);
 
   // Lock host page scroll while the mobile sheet (or desktop panel) is open.
   useEffect(() => {
