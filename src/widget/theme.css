@@ -747,9 +747,20 @@
  * through the shadow boundary: set them on #amqur-widget-host to clear a sticky footer or
  * mobile action bar. Unset, the defaults above apply.
  */
-.amqur-portal { right: var(--amqur-launcher-right, 24px); bottom: var(--amqur-launcher-bottom, 24px); }
+.amqur-portal { right: var(--amqur-launcher-right, 24px); bottom: max(var(--amqur-launcher-bottom, 24px), var(--amqur-obstruction-bottom, 0px)); }
 @media (max-width: 480px) {
-    .amqur-portal { right: var(--amqur-launcher-right, 12px); bottom: var(--amqur-launcher-bottom, 12px); }
+    .amqur-portal { right: var(--amqur-launcher-right, 12px); bottom: max(var(--amqur-launcher-bottom, 12px), var(--amqur-obstruction-bottom, 0px)); }
+}
+/*
+ * --amqur-obstruction-bottom is measured at runtime (bottomObstruction.ts): the height of a host
+ * page notice pinned to the viewport bottom. The desktop panel shrinks so it still fits above it;
+ * the full-screen phone sheet pads its bottom so the composer stays above the notice.
+ */
+@media (min-width: 481px) {
+    .amqur-portal .amqur-panel { max-height: calc(100vh - 86px - max(var(--amqur-launcher-bottom, 24px), var(--amqur-obstruction-bottom, 0px))); }
+}
+@media (max-width: 480px) {
+    .amqur-portal[data-open="true"] .amqur-panel { padding-bottom: max(env(safe-area-inset-bottom), var(--amqur-obstruction-bottom, 0px)); }
 }
 
 /* ───────────── Assistant Markdown ─────────────
