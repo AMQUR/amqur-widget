@@ -216,12 +216,13 @@ export type LiveMessage = { id: string; kind: 'staff' | 'system'; text: string; 
 export async function fetchLive(input: { apiBaseUrl: string; jwtToken?: string; conversationId: string; after?: string }): Promise<{ aiPaused: boolean; handoffState: string; messages: LiveMessage[] }> {
     const base = normalizeApiBaseUrl(input.apiBaseUrl);
     const qs = new URLSearchParams({ conversationId: input.conversationId, ...(input.after ? { after: input.after } : {}) });
-    const res = await fetch(`${base}/chat/live?${qs.toString()}`, {
-        headers: input.jwtToken ? { Authorization: `Bearer ${input.jwtToken}` } : {},
-    });
+    const go = (tok?: string) => fetch(`${base}/chat/live?${qs.toString()}`, { headers: tok ? { Authorization: `Bearer ${tok}` } : {} });
+    let res = await go(input.jwtToken);
     if (res.status === 401) {
+        // The visitor token expired. Renew it and ask again: answering "AI, nothing new" here
+        // would silently end a live handoff and drop the staff member's replies.
         await refreshWidgetJwt();
-        return { aiPaused: false, handoffState: 'AI', messages: [] };
+        res = await go(getWidgetConfig().jwtToken);
     }
     if (!res.ok) throw new Error(`live HTTP ${res.status}`);
     return unwrapApiData(await res.json());

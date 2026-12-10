@@ -61,7 +61,7 @@ test('search → vehicle → payment illustration → consented lead → sandbox
     await shot(page, '03-real-lead-form');
     await form.getByRole('button', { name: 'Send to the team' }).click();
     await settled(page);
-    await expect(page.getByText('Sent my contact details')).toBeVisible();
+    await expect(page.getByText('Sharing my contact details')).toBeVisible();
     await expect(page.getByText('sandbox.tester@example.invalid')).toHaveCount(0);
 
     // The demo database persists between runs, so some times are already taken (and the sandbox

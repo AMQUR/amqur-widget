@@ -113,7 +113,7 @@ test.describe('Showroom theme — sales journey', () => {
         await settled(page);
 
         // The transcript shows a neutral line, never the contact details.
-        await expect(page.getByText('Sent my contact details')).toBeVisible();
+        await expect(page.getByText('Sharing my contact details')).toBeVisible();
         await expect(page.getByText('sandbox.tester@example.invalid')).toHaveCount(0);
 
         await page.getByRole('button', { name: 'Choose a time' }).click();
@@ -203,8 +203,9 @@ test.describe('Showroom theme — sales journey', () => {
             return route.fallback();
         });
         await form.getByRole('button', { name: 'Send to the team' }).click();
-        await expect(page.getByText(/couldn't send that\. Nothing was saved/)).toBeVisible();
-        // No automatic retry of a contact submission, and nothing claims it was sent.
+        await expect(page.getByText(/couldn't confirm that went through/)).toBeVisible();
+        // No automatic retry of a contact submission, and nothing claims it was sent or shared.
+        await expect(page.getByText('Sharing my contact details')).toHaveCount(0);
         await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0);
         await expect(form.getByLabel('First name')).toHaveValue('Sandbox');
         await expect(form.getByRole('button', { name: 'Send to the team' })).toBeEnabled();
