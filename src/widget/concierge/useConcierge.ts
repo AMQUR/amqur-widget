@@ -140,10 +140,13 @@ export function useConcierge(opts: { lang: Lang; pageContext: PageContext; curre
             setStatus(null);
             // Drop orphaned error bubbles once the customer sends again successfully later.
             setMessages((prev) => prev.filter((m) => !(m.role === 'assistant' && m.isError)));
-            if (trimmed || options.display) push({ id: uid(), role: 'user', text: options.display ?? trimmed, at: Date.now() });
-            if (!aiPaused) setTyping(true);
             const started = performance.now();
             const turnId = uid();
+            const structured = Boolean(options.lead || options.appointment);
+            // A structured submission's bubble carries the turn id so a failed send can remove it:
+            // the transcript must never show details as shared when the request did not go through.
+            if (trimmed || options.display) push({ id: structured ? `sub:${turnId}` : uid(), role: 'user', text: options.display ?? trimmed, at: Date.now() });
+            if (!aiPaused) setTyping(true);
             const controller = new AbortController();
             abortRef.current = controller;
             const cfg = getWidgetConfig();
@@ -218,7 +221,7 @@ const pageNow = currentPageContext?.() ?? opts.pageContext;
                         prev.map((m) => (m.id.startsWith(`${turnId}:`) && m.role === 'assistant' ? { ...m, streaming: false, stopped: true } : m)),
                     );
                 } else {
-                    setMessages((prev) => prev.filter((m) => !m.id.startsWith(`${turnId}:`)));
+                    setMessages((prev) => prev.filter((m) => !m.id.startsWith(`${turnId}:`) && m.id !== `sub:${turnId}`));
                     // A structured submission is never auto-resent: the customer re-confirms it.
                     setLastFailed(options.lead || options.appointment ? null : { text: trimmed, options });
                     setQuickReplies([]);
@@ -227,10 +230,15 @@ const pageNow = currentPageContext?.() ?? opts.pageContext;
                         role: 'assistant',
                         author: 'system',
                         isError: true,
-                        text:
-                            language === 'es'
-                                ? 'No pude enviar eso. Nada se guardó — inténtelo de nuevo.'
-                                : "I couldn't send that. Nothing was saved — please try again.",
+                        // For a contact or appointment submission the connection can drop after the
+                        // server acted, so do not claim that nothing was saved.
+                        text: structured
+                            ? language === 'es'
+                                ? 'No pude confirmar que eso se envió. Si no recibe noticias de la tienda, inténtelo de nuevo o llame a la tienda.'
+                                : "I couldn't confirm that went through. If you don't hear from the store, please try again or call the store."
+                            : language === 'es'
+                              ? 'No pude enviar eso. Nada se guardó — inténtelo de nuevo.'
+                              : "I couldn't send that. Nothing was saved — please try again.",
                         at: Date.now(),
                     });
                     if (typeof console !== 'undefined') console.warn('[AMQUR] chat failed', e instanceof Error ? e.message.slice(0, 120) : 'error');
