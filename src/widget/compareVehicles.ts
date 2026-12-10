@@ -32,7 +32,11 @@ export function toggleCompareVin(
     : current.length >= MAX_COMPARE
       ? current
       : [...current, upper];
-  localStorage.setItem(storageKey, JSON.stringify(next));
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(next));
+  } catch {
+    // Storage blocked (private mode, host policy): the selection still applies for this view.
+  }
   return next;
 }
 
@@ -40,7 +44,11 @@ export function clearCompareVins(
   tenantSlug: string,
   locationSlug: string,
 ): void {
-  localStorage.removeItem(`${KEY}_${tenantSlug}_${locationSlug}`);
+  try {
+    localStorage.removeItem(`${KEY}_${tenantSlug}_${locationSlug}`);
+  } catch {
+    // Storage blocked: nothing to clear.
+  }
 }
 
 export const MAX_COMPARE_VEHICLES = MAX_COMPARE;
